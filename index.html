@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>استوديو فيديو الغد</title>
+<meta name="claude:search" content="أداة عربية لصنع فيديوهات أخبار الغد LY داخل المتصفح: رفع المقاطع وقصها، إضافة عدة نصوص يظهر كل منها بحركة مختلفة من دائرة الشعار الحمراء، خلط الصوت الأصلي مع موسيقى، ثم تصدير الفيديو والغلاف. واجهة داكنة بالكحلي والأحمر. News motion graphics video maker.">
+<style>
+@font-face{font-family:Cairo;src:url(fonts/cairo-bold.ttf);font-weight:700}
+:root{--a:#f2051f;--on:#fff;--bg:#060d2b;--card:#0e1a45;--line:#2b3a72;--ink:#f4f6ff;--mute:#aab4d8}
+body{color-scheme:dark;margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+*{box-sizing:border-box;min-width:0}
+h1,h2,button,.seg,summary,.b{font-family:Cairo,Tahoma,sans-serif;font-weight:700}
+button,input,select,textarea{font-size:16px;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:4px;padding:6px 14px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.go{background:var(--a);color:var(--on);border-color:var(--a)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 16px;max-width:1240px;margin:auto}
+h1{font-size:20px;line-height:1.2;margin:0;margin-inline-end:auto}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button[aria-pressed=true]{background:var(--a);color:var(--on);border-color:var(--a)}
+main{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr);padding:0 16px 40px;gap:14px}
+#stage{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 10px;border-bottom:4px solid var(--a);display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:stretch}
+#cv{height:min(36svh,340px);max-width:58vw;object-fit:contain;display:block;background:#000}
+.ctl{display:flex;flex-direction:column;gap:8px;justify-content:center}
+.ctl button{width:100%;padding:6px}
+#time{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px;text-align:center}
+#scrub{grid-column:1/-1}
+input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--a)}
+@media(min-width:900px){main{grid-template-columns:420px minmax(0,1fr);gap:32px;align-items:start}#stage{grid-template-columns:1fr;border:0;top:12px}#cv{height:auto;max-height:66vh;max-width:100%;margin:auto}.ctl{flex-direction:row;flex-wrap:wrap}.ctl button{flex:1}#time{width:100%}}
+</style>
+<header>
+  <h1>استوديو فيديو الغد</h1>
+  <div class="seg" id="platforms" role="group" aria-label="المنصة"></div>
+</header>
+<main>
+<section id="stage" aria-label="المعاينة">
+  <canvas id="cv" width="1080" height="1350"></canvas>
+  <div class="ctl">
+    <div class="seg" id="styles" role="group" aria-label="القالب" style="flex-wrap:nowrap"></div>
+    <button id="play">تشغيل</button>
+    <button id="restart">من البداية</button>
+    <div id="time">0:00 / 0:00</div>
+  </div>
+  <input type="range" id="scrub" min="0" max="1" step="0.01" value="0" aria-label="موضع المعاينة">
+</section>
+<style>
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);border-radius:4px;overflow:hidden;margin-bottom:16px}
+nav button{border:0;border-radius:0;padding:4px 2px;font-size:15px}
+nav button[aria-selected=true]{background:var(--ink);color:#060d2b}
+.p{display:grid;gap:16px}
+h2{font-size:24px;line-height:1.2;margin:0}
+label.f{display:grid;gap:4px}
+.h{color:var(--mute);font-size:14px;margin:0}
+textarea,input[type=text],select{width:100%;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:10px 12px;min-height:48px;font-family:inherit}
+textarea{min-height:84px;resize:vertical;line-height:1.7}
+label.c{display:flex;gap:10px;align-items:center;min-height:44px}
+label.c input{width:22px;height:22px;accent-color:var(--a);flex:none}
+.drop{display:grid;place-items:center;text-align:center;border:2px dashed var(--a);border-radius:4px;padding:22px 12px;cursor:pointer;position:relative}
+.drop input,.pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.pick{position:relative;display:inline-grid;place-items:center;border:1px solid var(--line);background:var(--card);border-radius:4px;min-height:44px;padding:6px 14px}
+.clip{background:var(--card);padding:12px;border-radius:4px;display:grid;gap:6px}
+.clip .top{display:flex;gap:6px;align-items:center}.clip .top span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;direction:ltr;text-align:right}
+.at{flex:1;display:flex;gap:8px;align-items:center;font-size:14px}.at input{width:88px;min-height:44px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:6px 10px}.clip textarea{background:var(--bg)}
+.clip .top button{padding:4px 10px}
+.r{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.6em;gap:8px;align-items:center;font-size:15px}.r output{font-variant-numeric:tabular-nums;color:var(--mute)}
+#msg{background:#4a1512;padding:10px 14px;border-radius:4px;margin:0 0 14px}
+progress{width:100%;height:14px;accent-color:var(--a)}
+#done video{width:100%;max-height:60vh;background:#000}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+hr{border:0;border-top:1px solid var(--line);width:100%;margin:4px 0}
+</style>
+<section>
+  <p id="msg" role="alert" hidden></p>
+  <nav role="tablist" aria-label="الخطوات">
+    <button role="tab" data-p="clips" aria-selected="true">المقاطع</button><button role="tab" data-p="text" aria-selected="false">النص</button><button role="tab" data-p="sound" aria-selected="false">الصوت</button><button role="tab" data-p="look" aria-selected="false">الشكل</button><button role="tab" data-p="out" aria-selected="false">التصدير</button>
+  </nav>
+
+  <div class="p" id="p-clips">
+    <h2>المقاطع</h2>
+    <label class="drop"><span class="b">أضف فيديو أو صورة</span><span class="h">يمكن اختيار أكثر من ملف. الملفات تبقى على جهازك.</span><input type="file" id="files" accept="video/*,image/*" multiple></label>
+    <div id="clips" class="p"></div>
+  </div>
+
+  <div class="p" id="p-text" hidden>
+    <h2>النصوص</h2>
+    <p class="h">كل نص يظهر وحده بحركة مختلفة. ضع الكلمة بين نجمتين *هكذا* لتظهر بالأحمر.</p>
+    <div id="texts" class="p"></div>
+    <button id="addText">أضف نصًا آخر</button>
+    <label class="f"><span>المدينة (اختياري)</span><input type="text" id="city" maxlength="40"></label>
+    <label class="f"><span>مدة ظهور النص</span><select id="dur"><option value="0">طوال الفيديو</option><option value="5">أول 5 ثوانٍ</option><option value="10">أول 10 ثوانٍ</option></select></label>
+  </div>
+
+  <div class="p" id="p-sound" hidden>
+    <h2>الصوت</h2>
+    <div class="r"><span>صوت الفيديو</span><input type="range" id="vol" min="0" max="100" aria-label="مستوى صوت الفيديو الأصلي"><output id="volo"></output></div>
+    <hr>
+    <label class="f"><span>الموسيقى</span><select id="music"></select></label>
+    <label class="pick"><span class="b">استخدم موسيقى من جهازك</span><input type="file" id="mfile" accept="audio/*,video/*"></label>
+    <p class="h">يقبل ملف صوت، أو فيديو ويأخذ صوته فقط.</p>
+    <div class="r"><span>الموسيقى</span><input type="range" id="mvol" min="0" max="100" aria-label="مستوى الموسيقى"><output id="mvolo"></output></div>
+    <label class="c"><input type="checkbox" id="duck"> اخفض الموسيقى عندما يتكلم أحد في الفيديو</label>
+  </div>
+
+  <div class="p" id="p-look" hidden>
+    <h2>الشكل</h2>
+    <div class="f"><span>المقاس</span><div class="seg" id="sizes"><button data-v="1350">4:5</button><button data-v="1920">9:16</button><button data-v="1080">1:1</button></div></div>
+    <label class="f"><span>إذا كان المقطع بمقاس مختلف</span><select id="fit"><option value="fill">املأ الإطار وقص الأطراف</option><option value="blur">أظهره كاملًا بخلفية ضبابية</option><option value="full">أظهره كاملًا بخلفية سوداء</option></select></label>
+    <label class="f"><span>حركة النص</span><select id="motion"><option value="pages">جمل قصيرة تطلع وتنزل بالتتابع</option><option value="full">العنوان كامل مرة واحدة</option></select></label>
+    <label class="c"><input type="checkbox" id="badge"> <span id="badgeL"></span></label>
+    <label class="c"><input type="checkbox" id="intro"> افتتاحية متحركة</label>
+    <label class="c"><input type="checkbox" id="outro"> خاتمة بالشعار في آخر الفيديو</label>
+    <label class="f"><span>نص الخاتمة</span><input type="text" id="outroText" maxlength="50"></label>
+  </div>
+
+  <div class="p" id="p-out" hidden>
+    <h2>التصدير</h2>
+    <p class="h" id="sum"></p>
+    <button class="go" id="export">صدّر الفيديو</button>
+    <div id="prog" hidden class="p"><progress id="bar" max="1" value="0"></progress><p class="h" id="hint">أبقِ الصفحة مفتوحة حتى ينتهي.</p><button id="cancel">إلغاء</button></div>
+    <div id="done" hidden class="p"><video id="res" controls playsinline></video><button class="go" id="save">احفظ الفيديو</button><p class="h" id="fmt"></p></div>
+    <hr>
+    <h2>صورة الغلاف</h2>
+    <p class="h">حرّك شريط المعاينة إلى اللقطة التي تريدها، ثم احفظ. يظهر العنوان كاملًا على الغلاف.</p>
+    <div class="row"><button id="cover">احفظ الغلاف PNG</button></div>
+  </div>
+</section>
+</main>
+<div id="pool" aria-hidden="true" style="position:fixed;bottom:0;left:0;width:2px;height:2px;overflow:hidden;opacity:.01;pointer-events:none"></div>
+<script src="media.js"></script>
+<script src="studio.js"></script>
+<!-- أضف كل منصة جديدة بسطر هنا -->
+<script src="platforms/alghad-ly/platform.js"></script>
+<script>Studio.start()</script>
+</body>
+</html>
