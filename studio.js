@@ -1,5 +1,5 @@
 // محرك الاستوديو: المقاطع والصوت والتصدير. شكل كل منصة في مجلدها داخل platforms
-const VER = 4;
+const VER = 5;
 const Studio = (() => {
   const $ = id => document.getElementById(id);
   const cv = $('cv'), c = cv.getContext('2d', { alpha: false });

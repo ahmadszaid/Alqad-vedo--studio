@@ -49,14 +49,15 @@ const Media = (() => {
   const cfg = m => ({ codec: m.codec, description: m.desc, codedWidth: m.w, codedHeight: m.h });
   const can = async m => { try { return !!m && !!window.VideoDecoder && (await VideoDecoder.isConfigSupported(cfg(m))).supported; } catch { return false; } };
   function reader(m, from) {            // at(t): اللقطة الظاهرة عند الثانية t، مع التقدم للأمام فقط
-    const q = []; let i = 0, wake = () => {}, err = null, done = false, flushed = false, buf = null, b0 = 0;
+    const q = []; let i = 0, wake = () => {}, err = null, done = false, flushed = false, buf = null, b0 = 0, got = 0;
     for (let j = 0; j < m.N; j++) if (m.key[j] && m.pts[j] <= from + 1e-3) i = j;
-    const dec = new VideoDecoder({ output: f => { q.push(f); wake(); }, error: e => { err = e; wake(); } }); dec.configure(cfg(m));
+    const dec = new VideoDecoder({ output: f => { got++; q.push(f); wake(); }, error: e => { err = e; wake(); } }); dec.configure(cfg(m));
     const data = async j => { const a = m.pos[j], n = m.size[j]; if (!buf || a < b0 || a + n > b0 + buf.byteLength) { b0 = a; buf = await m.file.slice(a, a + Math.max(n, 4e6)).arrayBuffer(); } return new Uint8Array(buf, a - b0, n); };
     return {
       async at(t) {
-        const us = t * 1e6 + 500;
+        const us = t * 1e6 + 500, t0 = performance.now(), had = got;
         for (;;) {
+          if (got === had && performance.now() - t0 > 4000) throw new Error('stalled');   // إذا توقف مفكك الجهاز ننتقل للطريقة البديلة بدل التعليق
           if (err) throw err; while (q.length > 1 && q[1].timestamp <= us) q.shift().close();
           if (q.length > 1 || done) return q[0];
           if (i < m.N) { if (dec.decodeQueueSize < 6) { const d = await data(i); if (err) throw err; dec.decode(new EncodedVideoChunk({ type: m.key[i] ? 'key' : 'delta', timestamp: Math.round(m.pts[i] * 1e6), data: d })); i++; if (dec.decodeQueueSize < 4) await new Promise(r => { const h = setTimeout(r, 0); wake = () => { clearTimeout(h); r(); }; }); continue; } }
