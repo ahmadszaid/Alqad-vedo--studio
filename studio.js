@@ -1,4 +1,5 @@
 // محرك الاستوديو: المقاطع والصوت والتصدير. شكل كل منصة في مجلدها داخل platforms
+const VER = 4;
 const Studio = (() => {
   const $ = id => document.getElementById(id);
   const cv = $('cv'), c = cv.getContext('2d', { alpha: false });
@@ -243,9 +244,11 @@ const Studio = (() => {
     const sr = Media.RATE, N = Math.ceil(q.total * sr), oc = new OfflineAudioContext(2, N, sr), out = oc.createDynamicsCompressor(); out.threshold.value = -4; out.ratio.value = 12; out.attack.value = .003; out.connect(oc.destination);
     const env = new Float32Array(Math.ceil(q.total * 50) + 1), cacheA = new Map();
     for (const s of q) if (s.k && s.k.video && S.vol > 0) {
-      let b = cacheA.get(s.k); if (b === undefined) { try { b = await oc.decodeAudioData(await s.k.file.arrayBuffer()); } catch { b = null; if (s.k.el.webkitAudioDecodedByteCount || s.k.el.audioTracks?.length) say2.push(s.k.name); } cacheA.set(s.k, b); } if (!b) continue;
-      const n = oc.createBufferSource(), g = oc.createGain(), v = S.vol / 100, e = s.a + s.d; n.buffer = b; g.gain.setValueAtTime(0, s.a); g.gain.linearRampToValueAtTime(v, s.a + .01); g.gain.setValueAtTime(v, Math.max(s.a + .01, e - .04)); g.gain.linearRampToValueAtTime(0, e); n.connect(g); g.connect(out); n.start(s.a, s.k.in, s.d);
-      const d = b.getChannelData(0), h = b.sampleRate / 50; for (let i = 0; i < s.d * 50; i++) { const a = Math.floor((s.k.in * 50 + i) * h); let m = 0; for (let j = a; j < a + h && j < d.length; j += 8) m = Math.max(m, Math.abs(d[j])); env[Math.floor(s.a * 50) + i] = m * v; }
+      let b = null, o0 = s.k.in;
+      try { const m = await Media.open(s.k.file, 'soun'), x = m && await Media.pcm(m, s.k.in, s.k.in + s.d); if (x) { b = oc.createBuffer(x.data.length, x.data[0].length, x.sr); x.data.forEach((d, i) => b.copyToChannel(d, i)); o0 = 0; say2.exact = true; } } catch (e) { console.warn(e); b = null; }
+      if (!b) b = cacheA.get(s.k); if (b === undefined) { try { b = await oc.decodeAudioData(await s.k.file.arrayBuffer()); } catch { b = null; if (s.k.el.webkitAudioDecodedByteCount || s.k.el.audioTracks?.length) say2.push(s.k.name); } cacheA.set(s.k, b); } if (!b) continue;
+      const n = oc.createBufferSource(), g = oc.createGain(), v = S.vol / 100, e = s.a + s.d; n.buffer = b; g.gain.setValueAtTime(0, s.a); g.gain.linearRampToValueAtTime(v, s.a + .01); g.gain.setValueAtTime(v, Math.max(s.a + .01, e - .04)); g.gain.linearRampToValueAtTime(0, e); n.connect(g); g.connect(out); n.start(s.a, o0, s.d);
+      const d = b.getChannelData(0), h = b.sampleRate / 50; for (let i = 0; i < s.d * 50; i++) { const a = Math.floor((o0 * 50 + i) * h); let m = 0; for (let j = a; j < a + h && j < d.length; j += 8) m = Math.max(m, Math.abs(d[j])); env[Math.floor(s.a * 50) + i] = m * v; }
     }
     const id = trackId();
     if (raw[id] && S.mvol > 0) { try {
@@ -278,12 +281,12 @@ const Studio = (() => {
     } catch (e) { console.error(e); fail = e.message || String(e); }
     for (const k of clips) { k.rd?.close(); k.rd = null; k.shot = null; delete k.solid; }
     wake?.release(); exporting = false; lock(false); $('prog').hidden = true; $('export').hidden = false; T = keepT; seek(0);
-    if (blob) finish(blob, 'video/mp4'); else if (!off) say(`لم يكتمل التصدير. أعد المحاولة، أو جرّب مقطعًا أقصر. (${fail.slice(0, 80)})`);
+    if (blob) { finish(blob, blob.type); $('fmt').textContent += ` · نسخة ${VER} · ${sup.kind}${sup.prime ? ' ' + Math.round(sup.prime / 48) : ''}${miss.exact ? ' · دقيق' : ''}`; } else if (!off) say(`لم يكتمل التصدير. أعد المحاولة، أو جرّب مقطعًا أقصر. (${fail.slice(0, 80)})`);
     if (blob && miss.length) say(`صُدّر الفيديو، لكن تعذرت قراءة صوت: ${miss.join('، ')}`);
   }
   function finish(blob, ty) {
-    const mp4 = ty.includes('mp4'); result = { blob, name: fileName(mp4 ? 'mp4' : 'webm') }; if ($('res').src) URL.revokeObjectURL($('res').src); $('res').src = URL.createObjectURL(blob); $('done').hidden = false;
-    $('fmt').textContent = `${(blob.size / 1e6).toFixed(1)} ميغابايت، ${mp4 ? 'MP4' : 'WebM. هذا المتصفح لا يصدّر MP4، وبعض المنصات لا تقبل WebM'}`; $('done').scrollIntoView({ block: 'nearest' });
+    const mp4 = ty.includes('mp4'), mov = ty.includes('quicktime'); result = { blob, name: fileName(mp4 ? 'mp4' : mov ? 'mov' : 'webm') }; if ($('res').src) URL.revokeObjectURL($('res').src); $('res').src = URL.createObjectURL(blob); $('done').hidden = false;
+    $('fmt').textContent = `${(blob.size / 1e6).toFixed(1)} ميغابايت، ${mp4 ? 'MP4' : mov ? 'MOV' : 'WebM. هذا المتصفح لا يصدّر MP4، وبعض المنصات لا تقبل WebM'}`; $('done').scrollIntoView({ block: 'nearest' });
   }
   async function live() {               // للأجهزة القديمة فقط: تسجيل حي بسرعة العرض
     $('hint').textContent = 'هذا الجهاز يسجّل بسرعة العرض، وقد يتأخر الصوت قليلًا. الأفضل تحديث النظام. أبقِ الصفحة مفتوحة.';
