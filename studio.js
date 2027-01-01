@@ -1,5 +1,5 @@
 // محرك الاستوديو: المقاطع والصوت والتصدير. شكل كل منصة في مجلدها داخل platforms
-const VER = 5;
+const VER = 6;
 const Studio = (() => {
   const $ = id => document.getElementById(id);
   const cv = $('cv'), c = cv.getContext('2d', { alpha: false });
@@ -116,7 +116,7 @@ const Studio = (() => {
   function draw(still) {
     if (!playing && !exporting && T === 0) still = true;   // المعاينة الساكنة تعرض التصميم مكتملًا
     const H = S.H, q = segs(), s = at(q, T);
-    const Z = exporting || still === 'cover' ? 1 : .7, w0 = Math.round(1080 * Z), h0 = Math.round(H * Z); if (cv.height !== h0 || cv.width !== w0) { cv.width = w0; cv.height = h0; } c.setTransform(Z, 0, 0, Z, 0, 0);   // المعاينة أخف من التصدير
+    const Z = exporting || still === 'cover' ? 1 : COARSE ? .5 : .7, w0 = Math.round(1080 * Z), h0 = Math.round(H * Z); if (cv.height !== h0 || cv.width !== w0) { cv.width = w0; cv.height = h0; } c.setTransform(Z, 0, 0, Z, 0, 0);   // المعاينة أخف من التصدير
     c.globalAlpha = 1; c.imageSmoothingQuality = 'high';
     const f = { H, style: ST, img: n => pics[P.id + '/' + n] || Studio.blank, ease, font, line, spots, word, opt: { ...S, city: S.city.trim() } };
     if (s.outro) { if (snap.width) c.drawImage(snap, 0, 0, 1080, H); else { c.fillStyle = '#111'; c.fillRect(0, 0, 1080, H); } P.outro(c, { ...f, t: still ? 9 : T - s.a + OVER }); return; }
@@ -145,13 +145,15 @@ const Studio = (() => {
     mEl = new Audio(); mEl.loop = true; mEl.preload = 'auto'; mg = ac.createGain(); mg.gain.value = 0; ac.createMediaElementSource(mEl).connect(mg); mg.connect(master);
     setMusic(); ac.resume();
   }
-  function wire(k) { if (!ac || k.g || !k.video) return; k.g = ac.createGain(); k.g.gain.value = 0; ac.createMediaElementSource(k.el).connect(k.g); k.g.connect(master); k.g.connect(an); }
+  const COARSE = matchMedia('(pointer:coarse)').matches;
+  // في المعاينة يشغّل المقطع صوته بنفسه فيبقى مع صورته. نمرره عبر المازج فقط إذا تغيّر مستواه أو في التسجيل الحي
+  function wire(k, force) { if (!ac || k.g || !k.video || !(force || (S.vol > 0 && S.vol < 100))) return; k.g = ac.createGain(); k.g.gain.value = 0; ac.createMediaElementSource(k.el).connect(k.g); k.g.connect(master); k.g.connect(an); }
   const HUSH = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQIAAAAAAA==';
-  function unlock() { // الآيفون يسمح بالتشغيل داخل اللمسة نفسها فقط، لذلك نفتح كل الأصوات قبل أي انتظار
+  function unlock(force) { // الآيفون يسمح بالتشغيل داخل اللمسة نفسها فقط، لذلك نفتح كل الأصوات قبل أي انتظار
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
-    audio(); clips.forEach(wire);
+    audio(); clips.forEach(k => wire(k, force));
     if (mEl && !mEl.dataset.ok) { if (!mEl.src) mEl.src = HUSH; mEl.play().then(() => { mEl.dataset.ok = 1; if (!playing) mEl.pause(); }).catch(() => {}); }
-    for (const k of ready()) if (k.video && !k.free) k.el.play().then(() => { k.free = true; if (!playing || !cur || cur.k !== k) k.el.pause(); }).catch(() => {});
+    for (const k of ready()) if (k.video && !k.free) { k.free = true; k.el.play().catch(() => {}); k.el.pause(); }
   }
   const has = id => TRACKS.some(t => t.id === id), trackId = () => { const id = S.music === 'auto' ? ST.music : S.music; return id === 'mine' || has(id) ? id : 'none'; };
   const blobs = {}, raw = {};
@@ -163,10 +165,11 @@ const Studio = (() => {
     mEl.dataset.u = u; if (u) { mEl.src = u; if (playing) mEl.play().catch(() => {}); } else { mEl.pause(); mEl.removeAttribute('src'); }
   }
   function mix(q) {
-    for (const k of clips) if (k.g) k.g.gain.value = playing && cur && cur.k === k ? S.vol / 100 : 0;
+    for (const k of clips) { if (k.g) k.g.gain.value = playing && cur && cur.k === k ? S.vol / 100 : 0; if (k.video) k.el.muted = !S.vol; }
+    const self = cur && cur.k && cur.k.video && !cur.k.g && S.vol > 0;
     if (!mg) return;
     an.getByteTimeDomainData(buf); let p = 0; for (const v of buf) p = Math.max(p, Math.abs(v - 128));
-    const goal = S.duck && p > 6 ? .45 : 1; duckG += (goal - duckG) * (goal < duckG ? .18 : .025);
+    const goal = S.duck && (self || p > 6) ? .45 : 1; duckG += (goal - duckG) * (goal < duckG ? .18 : .025);
     mg.gain.value = playing ? S.mvol / 100 * duckG * Math.min(1, T / .4 + .2) * Math.min(1, Math.max(0, (q.total - T) / 1.4)) : 0;
   }
 
@@ -193,8 +196,10 @@ const Studio = (() => {
     await enter(s, T - s.a); if (playing) requestAnimationFrame(tick);
   }
   function stop() { playing = false; token++; clips.forEach(k => k.video && k.el.pause()); mEl && mEl.pause(); cur = null; $('play').textContent = 'تشغيل'; if (ac) mix(segs()); refresh(); }
-  function tick() {
+  let drawn = 0;
+  function tick(now = 0) {
     if (!playing) return;
+    if (!exporting && now - drawn < 28 && now >= drawn) return requestAnimationFrame(tick); drawn = now;   // ٣٠ لقطة في الثانية تكفي وتخفف الحمل عن الهاتف
     const q = segs(), s = cur;
     if (s && s.live) {
       const off = s.k && s.k.video ? s.k.el.currentTime - s.k.in : (performance.now() - t0) / 1000;
@@ -263,7 +268,7 @@ const Studio = (() => {
     if (!k.video) return;
     if (!k.rd && k.solid === undefined) k.solid = await Media.can(k.track);
     if (k.solid) try {
-      if (!k.rd || t < k.rt) { k.rd?.close(); k.rd = Media.reader(k.track, t); } k.rt = t; const f = await k.rd.at(t), rot = k.track.rot; if (!f) return;
+      if (!k.rd || t < k.rt) { k.rd?.close(); k.rd = Media.reader(k.track, t); } k.rt = t; const f = await k.rd.at(t), rot = k.track.rot; if (!f) throw new Error('no picture');
       if (!rot) { k.shot = f; return; }
       const a = f.displayWidth, b = f.displayHeight, z = Math.min(1, 1920 / Math.max(a, b)), side = rot % 180; spin.width = (side ? b : a) * z; spin.height = (side ? a : b) * z; const x = spin.getContext('2d'); x.translate(spin.width / 2, spin.height / 2); x.rotate(rot * Math.PI / 180); x.drawImage(f, -a * z / 2, -b * z / 2, a * z, b * z); k.shot = spin; return;
     } catch { k.rd?.close(); k.rd = null; k.solid = false; k.shot = null; }
@@ -291,7 +296,7 @@ const Studio = (() => {
   async function live() {               // للأجهزة القديمة فقط: تسجيل حي بسرعة العرض
     $('hint').textContent = 'هذا الجهاز يسجّل بسرعة العرض، وقد يتأخر الصوت قليلًا. الأفضل تحديث النظام. أبقِ الصفحة مفتوحة.';
     if (!window.MediaRecorder || !cv.captureStream) return say('هذا المتصفح لا يدعم التصدير. حدّث الجهاز أو استخدم Chrome.');
-    stop(); say(''); unlock(); await document.fonts.ready;
+    stop(); say(''); unlock(true); await document.fonts.ready;
     const type = MIME.find(m => MediaRecorder.isTypeSupported(m)) || '', st = cv.captureStream(30); sink.stream.getAudioTracks().forEach(a => st.addTrack(a));
     const chunks = []; rec = new MediaRecorder(st, { ...(type && { mimeType: type }), videoBitsPerSecond: 10e6, audioBitsPerSecond: 192000 });
     rec.ondataavailable = e => e.data.size && chunks.push(e.data);
