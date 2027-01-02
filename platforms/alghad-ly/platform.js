@@ -142,12 +142,12 @@ Studio.add({
   draw(c, f) {
     const { H, t, style: s, opt, card } = f, tall = H > 1500, top = tall ? 120 : 0, B = H - (tall ? 340 : 120), lead = opt.intro ? .7 : 0, t1 = t - lead, bye = cl(f.left / .35), R = 1036;
     const gr = c.createLinearGradient(0, H * .5, 0, H); gr.addColorStop(0, 'rgba(2,8,34,0)'); gr.addColorStop(1, 'rgba(2,8,34,.75)'); c.globalAlpha = bye; c.fillStyle = gr; c.fillRect(0, 0, 1080, H); c.globalAlpha = 1;
-    logo(c, f, 44, 44 + top, 270, t1 + .1);
 
     if (card) {
       const gap = 14, tot = q => q.lines.length * (q.size * 1.5 + gap) - gap, p = card.page, hh = p.size * 1.5, T = B - tot(p);
       const auto = [0, 1, 2, 3, 8, 9, 7, 4, 5, 6], at = LIST.findIndex(x => x[0] === p.move), v = f.opt.speed || 1, still = card.t === 9 && card.left === 9;   // v: سرعة الدخول والخروج
       const q = still ? 99 : card.t * v; MOVES[at < 0 ? auto[card.i % 10] : at](c, f, { p, t: q, left: still ? 99 : (card.last ? f.left : card.left) * v, dur: card.d * v, T, hh, gap, R, s, H });
+      logo(c, f, 44, 44 + top, 270, t1 + .1);
 
       const ph = card.prev ? tot(card.prev) : tot(p), h = 64, ty = B - mix(ph, tot(p), out5(cl(card.t / .5))) - h - 20 - (card.i % 4 === 3 && card.t < 3 ? 0 : 0); let x = R;
       const tag = (txt, bg, fg, d) => {
@@ -161,6 +161,7 @@ Studio.add({
       for (let i = 0; i < 6; i++) { const a = cl((t1 - .3 - i * .05) / .3) * bye; if (a <= 0) continue; const on = cl(card.part * 6 - i); c.globalAlpha = a; arrow(c, R - 30 - i * 30, B + 40, 26, 'rgba(255,255,255,.35)', 6); if (on) { c.globalAlpha = a * on; arrow(c, R - 30 - i * 30, B + 40, 26, RED, 7); } c.globalAlpha = 1; }
     }
 
+    if (!card) logo(c, f, 44, 44 + top, 270, t1 + .1);
     if (opt.intro && t < 1.35) { // الافتتاحية: موجات أسهم بألوان الشعار، والشعار ينفتح من دائرته
       const X = a => 1080 - (1080 + H * .32) * a, at = d => X(io(cl((t + .3 - d) / .55)));
       wave(c, H, at(0), at(.62), RED); wave(c, H, at(.07), at(.55), WHITE); wave(c, H, at(.12), at(.5), NAVY);

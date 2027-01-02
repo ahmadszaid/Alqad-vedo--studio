@@ -1,5 +1,5 @@
 // محرك الاستوديو: المقاطع والصوت والتصدير. شكل كل منصة في مجلدها داخل platforms
-const VER = 9;
+const VER = 10;
 const Studio = (() => {
   const $ = id => document.getElementById(id);
   const cv = $('cv'), c = cv.getContext('2d', { alpha: false });
@@ -333,8 +333,9 @@ const Studio = (() => {
   const seg = (el, items, get, set) => { el.replaceChildren(...items.map(([v, n]) => { const b = document.createElement('button'); b.textContent = n; b.setAttribute('aria-pressed', get() === v); b.onclick = () => set(v); return b; })); };
   function look() {
     P = list.find(p => p.id === S.platform) || list[0]; S.platform = P.id; ST = P.styles.find(s => s.id === S.style) || P.styles[0]; S.style = ST.id;
-    document.documentElement.style.setProperty('--a', ST.accent); document.documentElement.style.setProperty('--on', ST.onAccent);
-    $('platforms').hidden = list.length < 2; seg($('platforms'), list.map(p => [p.id, p.name]), () => P.id, v => { S.platform = v; S.style = ''; look(); });
+    const known = m => P.moves?.some(x => x.id === m); if (S.move !== 'auto' && !known(S.move)) S.move = 'auto'; S.texts.forEach(x => { if (x.move && !known(x.move)) x.move = ''; });   // لكل منصة حركاتها
+    document.documentElement.dataset.platform = P.id; document.documentElement.style.setProperty('--a', ST.accent); document.documentElement.style.setProperty('--on', ST.onAccent);
+    $('platforms').hidden = true; seg($('platforms'), list.map(p => [p.id, p.name]), () => P.id, v => { S.platform = v; S.style = ''; look(); });
     seg($('styles'), P.styles.map(s => [s.id, s.name]), () => ST.id, v => { S.style = v; look(); });
     $('styles').querySelectorAll('button').forEach(b => b.style.flex = 1);
     $('badgeL').textContent = `كلمة «${ST.name}» فوق النص`; setMusic(); sync(); refresh();
@@ -389,5 +390,6 @@ const Studio = (() => {
     list.forEach(p => p.images.forEach(async n => { try { const i = new Image(); i.src = URL.createObjectURL(await (await fetch(p.dir + n)).blob()); await i.decode(); pics[p.id + '/' + n] = i; refresh(); } catch { say('لم تُحمّل ملفات المنصة. أعد تحميل الصفحة.'); } }));
   }
   const blank = document.createElement('canvas'); blank.width = blank.height = 1;
-  return { add: p => list.push(p), start, blank };
+  const pick = id => { if (playing) stop(); if (S.platform !== id) { $('done').hidden = true; result = null; } S.platform = id; S.style = ''; cache.clear(); look(); moveUI(); textUI(); };
+  return { add: p => list.push(p), start, blank, pick, pause: () => playing && stop() };
 })();
