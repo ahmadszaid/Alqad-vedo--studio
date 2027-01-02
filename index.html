@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
+<link rel="preload" as="image" href="platforms/alghad-ly/logo.png">
 <title>استوديو فيديو الغد</title>
 <meta name="claude:search" content="أداة عربية لصنع فيديوهات أخبار الغد LY داخل المتصفح: رفع المقاطع وقصها، إضافة عدة نصوص يظهر كل منها بحركة مختلفة من دائرة الشعار الحمراء، خلط الصوت الأصلي مع موسيقى، ثم تصدير الفيديو والغلاف. واجهة داكنة بالكحلي والأحمر. News motion graphics video maker.">
 <script>try { document.documentElement.dataset.mode = localStorage.getItem("alghad-mode") || "night"; } catch {}</script>
@@ -25,6 +26,50 @@ button:disabled{opacity:.4;cursor:default}
 </style>
 </head>
 <body>
+<style>
+/* شاشة الدخول: تسقط دائرة الشعار وتلف، ينفتح منها الشعار، ثم تنسحب الشاشة بشكل السهم */
+#splash{position:fixed;inset:0;z-index:50;--w:min(78vw,480px);--h:calc(var(--w)*.4);cursor:pointer}
+#splash>i{position:absolute;inset:0;clip-path:polygon(0 0,140% 0,105% 50%,140% 100%,0 100%)}
+#splash>.a{background:#f2051f}#splash>.b{background:#fff}#splash>.c{background:#04164d;display:grid;place-items:center;overflow:hidden}
+#splash .l{position:relative;width:var(--w);height:var(--h);transform:translateX(calc((var(--h) - var(--w))/2))}
+#splash .t{position:absolute;inset:0;background:var(--lg) 0 0/100% 100%;clip-path:inset(0 0 0 80%);opacity:0}
+.ball{background:#f2051f var(--lg) 100% 0/250% 100%;border-radius:50%}
+#splash .d{position:absolute;right:0;top:0;width:var(--h);height:var(--h);transform:translateY(-90vh)}
+#splash .ball{position:absolute;inset:0}
+#splash .o{position:absolute;right:0;top:0;width:var(--h);height:var(--h);border-radius:50%;border:3px solid #fff;opacity:0}
+:root{--lg:url(platforms/alghad-ly/logo.png)}
+#splash.go .d{animation:drop .75s linear forwards}
+#splash.go .ball{animation:spin 1.75s cubic-bezier(.16,.7,.2,1) forwards}
+#splash.go .o{animation:ring .7s .3s ease-out}#splash.go .o+.o{animation-delay:.46s}
+#splash.go .l{animation:slide .65s 1s cubic-bezier(.2,.8,.2,1) forwards}
+#splash.go .t{animation:open .65s 1s cubic-bezier(.2,.8,.2,1) forwards}
+#splash.go>i{animation:leave .7s 2.1s cubic-bezier(.6,0,.3,1) forwards}#splash.go>.b{animation-delay:2.2s}#splash.go>.a{animation-delay:2.3s}
+@keyframes drop{0%{transform:translateY(-90vh);animation-timing-function:ease-in}42%{transform:translateY(0) scale(1.14,.84);animation-timing-function:ease-out}64%{transform:translateY(-13vh);animation-timing-function:ease-in}84%{transform:translateY(0) scale(1.06,.94);animation-timing-function:ease-out}100%{transform:none}}
+@keyframes spin{from{transform:rotate(1080deg)}to{transform:none}}
+@keyframes ring{0%{opacity:.8;transform:none}100%{opacity:0;transform:scale(2.6)}}
+@keyframes slide{to{transform:none}}
+@keyframes open{0%{opacity:0}1%{opacity:1}to{clip-path:inset(0);opacity:1}}
+@keyframes leave{to{clip-path:polygon(0 0,0 0,-35% 50%,0 100%,0 100%)}}
+/* دخول أقسام الموقع بعد الشاشة */
+.wait header>*,.wait #stage>*,.wait main>section+section>*{opacity:0}
+.enter header>*,.enter #stage>*,.enter main>section+section>*{animation:rise .6s cubic-bezier(.2,.8,.2,1) backwards}
+.enter #stage>:nth-child(2),.enter main>section+section>nav{animation-delay:.1s}.enter #stage>:nth-child(3),.enter main>section+section>.p{animation-delay:.2s}
+@keyframes rise{from{opacity:0;transform:translateY(34px)}}
+</style>
+<div id="splash" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"><span class="l"><span class="o"></span><span class="o"></span><span class="t"></span><span class="d"><span class="ball"></span></span></span></i></div>
+<script>
+{
+  const s = document.getElementById('splash'), r = document.documentElement; let over = false;
+  const enter = () => { r.classList.replace('wait', 'enter'); setTimeout(() => r.classList.remove('enter'), 1100); };
+  const end = () => { if (over) return; over = true; s.remove(); if (r.classList.contains('wait')) enter(); };
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) end();
+  else {
+    r.classList.add('wait'); const im = new Image(); let on = false;
+    const go = () => { if (on || over) return; on = true; s.classList.add('go'); setTimeout(() => { if (!over) enter(); }, 2450); setTimeout(end, 3100); };
+    im.onload = im.onerror = go; im.src = 'platforms/alghad-ly/logo.png'; setTimeout(go, 1500); s.onclick = end;   // لمسة واحدة تتخطى الدخول
+  }
+}
+</script>
 <style>
 header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 16px;max-width:1240px;margin:auto}
 h1{font-size:20px;line-height:1.2;margin:0;margin-inline-end:auto}
@@ -55,11 +100,31 @@ input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--a)}
     <div id="time">0:00 / 0:00</div>
   </div>
   <input type="range" id="scrub" min="0" max="1" step="0.01" value="0" aria-label="موضع المعاينة">
+  <span id="walk" class="ball" aria-hidden="true"></span>
 </section>
 <style>
 nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);border-radius:4px;overflow:hidden;margin-bottom:16px}
 nav button{border:0;border-radius:0;padding:4px 2px;font-size:15px}
-nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+nav{position:relative}nav button{position:relative;background:none;transition:color .3s}body nav{background:var(--card)}
+nav button[aria-selected=true]{color:var(--bg)}
+#ind{position:absolute;top:0;bottom:0;left:0;background:var(--ink);transition:transform .45s cubic-bezier(.3,1.25,.5,1),width .45s}
+#navbox{position:relative;padding-top:24px}#roll{position:absolute;top:0;left:0;width:24px;height:24px;transition:transform .55s cubic-bezier(.4,0,.2,1);pointer-events:none}#roll .ball{display:block;width:100%;height:100%;transition:transform .55s cubic-bezier(.4,0,.2,1)}
+.from-l>*{animation:fl .42s cubic-bezier(.2,.8,.2,1) backwards}.from-r>*{animation:fr .42s cubic-bezier(.2,.8,.2,1) backwards}
+.from-l>:nth-child(2),.from-r>:nth-child(2){animation-delay:.05s}.from-l>:nth-child(3),.from-r>:nth-child(3){animation-delay:.1s}.from-l>:nth-child(4),.from-r>:nth-child(4){animation-delay:.15s}.from-l>:nth-child(n+5),.from-r>:nth-child(n+5){animation-delay:.2s}
+@keyframes fl{from{opacity:0;transform:translateX(-46px)}}@keyframes fr{from{opacity:0;transform:translateX(46px)}}
+button,.pick,.drop{transition:transform .18s cubic-bezier(.3,1.6,.5,1),background-color .25s,border-color .25s}button:active:not(:disabled),.pick:active,.drop:active{transform:scale(.94)}
+#moves [aria-pressed=true]{animation:pop .4s cubic-bezier(.3,1.6,.5,1)}@keyframes pop{from{transform:scale(.86)}}
+.clip{animation:rise .4s cubic-bezier(.2,.8,.2,1) backwards}
+#mode svg{transition:transform .6s cubic-bezier(.3,1.3,.5,1)}html[data-mode=day] #mode svg{transform:rotate(360deg)}
+#track{position:relative;height:30px;display:flex;align-items:center}#track .ball{position:absolute;right:0;top:1px;width:28px;height:28px}
+#done:not([hidden])>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) backwards}
+/* النزول والطلوع: العناصر تدخل من جهة الحركة، وأسهم الشعار تسبح في الخلفية، والدائرة تتدحرج على الخط */
+.rv.rv{transition:opacity .5s,translate .55s cubic-bezier(.2,.9,.3,1),scale .55s cubic-bezier(.2,.9,.3,1),transform .18s cubic-bezier(.3,1.6,.5,1),background-color .25s,border-color .25s}
+.rv.low{opacity:.08;translate:0 44px;scale:.95}.rv.high{opacity:.08;translate:0 -30px;scale:.95}
+#sky{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;color:var(--line);opacity:.5}#sky svg{position:absolute;left:50%;top:-20%;width:150vmax;margin-left:-75vmax;will-change:transform}
+body{background:none}html{background:var(--bg)}
+#walk{position:absolute;right:0;bottom:-14px;width:24px;height:24px;opacity:0;transition:opacity .25s;pointer-events:none}#walk.on{opacity:1}@media(min-width:900px){#walk{display:none}}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 .p{display:grid;gap:16px}
 h2{font-size:24px;line-height:1.2;margin:0}
 label.f{display:grid;gap:4px}
@@ -86,9 +151,10 @@ hr{border:0;border-top:1px solid var(--line);width:100%;margin:4px 0}
 </style>
 <section>
   <p id="msg" role="alert" hidden></p>
-  <nav role="tablist" aria-label="الخطوات">
+  <div id="navbox"><span id="roll" aria-hidden="true"><span class="ball"></span></span>
+  <nav role="tablist" aria-label="الخطوات"><span id="ind" aria-hidden="true"></span>
     <button role="tab" data-p="clips" aria-selected="true">المقاطع</button><button role="tab" data-p="text" aria-selected="false">النص</button><button role="tab" data-p="sound" aria-selected="false">الصوت</button><button role="tab" data-p="look" aria-selected="false">الشكل</button><button role="tab" data-p="out" aria-selected="false">التصدير</button>
-  </nav>
+  </nav></div>
 
   <div class="p" id="p-clips">
     <h2>المقاطع</h2>
@@ -134,7 +200,7 @@ hr{border:0;border-top:1px solid var(--line);width:100%;margin:4px 0}
     <h2>التصدير</h2>
     <p class="h" id="sum"></p>
     <button class="go" id="export">صدّر الفيديو</button>
-    <div id="prog" hidden class="p"><progress id="bar" max="1" value="0"></progress><p class="h" id="hint">أبقِ الصفحة مفتوحة حتى ينتهي.</p><button id="cancel">إلغاء</button></div>
+    <div id="prog" hidden class="p"><div id="track"><progress id="bar" max="1" value="0"></progress><span class="ball" aria-hidden="true"></span></div><p class="h" id="hint">أبقِ الصفحة مفتوحة حتى ينتهي.</p><button id="cancel">إلغاء</button></div>
     <div id="done" hidden class="p"><video id="res" controls playsinline></video><button class="go" id="save">احفظ الفيديو</button><p class="h" id="fmt"></p></div>
     <hr>
     <h2>صورة الغلاف</h2>
@@ -143,17 +209,24 @@ hr{border:0;border-top:1px solid var(--line);width:100%;margin:4px 0}
   </div>
 </section>
 </main>
+<div id="sky" aria-hidden="true"><svg viewBox="0 0 150 150" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M44 10 20 75l24 65M74 10 50 75l24 65M104 10 80 75l24 65M134 10l-24 65 24 65" opacity=".5"/></svg></div>
 <div id="pool" aria-hidden="true" style="position:fixed;bottom:0;left:0;width:2px;height:2px;overflow:hidden;opacity:.01;pointer-events:none"></div>
-<script src="media.js?v=8"></script>
-<script src="studio.js?v=8"></script>
+<script src="media.js?v=9"></script>
+<script src="studio.js?v=9"></script>
 <!-- أضف كل منصة جديدة بسطر هنا -->
-<script src="platforms/alghad-ly/platform.js?v=8"></script>
+<script src="platforms/alghad-ly/platform.js?v=9"></script>
 <script>Studio.start()</script>
 <script>
 { // الوضع الليلي والنهاري: يغيّر شكل الموقع فقط، ولا يغيّر الفيديو
   const b = document.getElementById('mode'), h = document.documentElement, show = () => b.setAttribute('aria-label', h.dataset.mode === 'day' ? 'الوضع الليلي' : 'الوضع النهاري');
-  b.onclick = () => { h.dataset.mode = h.dataset.mode === 'day' ? 'night' : 'day'; try { localStorage.setItem('alghad-mode', h.dataset.mode); } catch {} show(); }; show();
+  const flip = () => { h.dataset.mode = h.dataset.mode === 'day' ? 'night' : 'day'; try { localStorage.setItem('alghad-mode', h.dataset.mode); } catch {} show(); }; show();
+  b.onclick = () => { // ينتشر الوضع الجديد من الزر كدائرة
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion:reduce)').matches) return flip();
+    const q = b.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2, R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document.startViewTransition(flip).ready.then(() => h.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${R}px at ${x}px ${y}px)`] }, { duration: 560, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
+  };
 }
 </script>
+<script src="ui.js?v=9"></script>
 </body>
 </html>
