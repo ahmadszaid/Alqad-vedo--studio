@@ -24,7 +24,7 @@ function logo(c, f, x, y, w, t, loop = true) {
   ball(c, f, bx, by, r, rot); c.restore();
 }
 
-// ---------- أربع حركات للنص. g: القياسات، e: الدخول والخروج
+// ---------- حركات النص. g: القياسات، e: الدخول والخروج
 const MOVES = [
   // ١ بيضاوي: تسقط الدائرة وترتد، ثم يتمدد منها شكل بيضاوي فيه النص، ويعود إليها عند الخروج
   (c, f, g) => {
@@ -61,7 +61,7 @@ const MOVES = [
       caps(c, R - w, y, w, hh); c.fillStyle = s.bars[i % 2]; c.fill(); c.clip(); put(c, f, g, ws, i, y, tt - .2, i % 2 ? -1 : 1); c.restore();
     });
   },
-  // ٤ كرات: تقفز الدائرة فوق السطر، وكل كلمة تخرج منها في شكل بيضاوي مستقل
+  // ٤ كلمات تقفز: تقفز الدائرة فوق السطر، وكل كلمة تخرج منها في شكل بيضاوي مستقل
   (c, f, g) => {
     const { p, t, left, T, hh, gap, R, s } = g; let n = 0, last = null; const r = hh * .36, all = p.lines.flat().length, stops = [];
     p.lines.forEach((ln, i) => {
@@ -74,7 +74,53 @@ const MOVES = [
     });
     const u = (t - .1) / .16, i = Math.floor(u); if (u >= 0 && u < all + 1.5) { const A = stops[Math.min(i, all - 1)], B = stops[Math.min(i + 1, all - 1)] || A, k = cl(u - i), off = cl(u - all); ball(c, f, mix(A[0], B[0], k) - off * 500, mix(A[1], B[1], k) - r - 120 * Math.sin(Math.PI * k) + off * 200, r * (1 - off), -t * 9); }
   },
+  // ٥ كتابة: يُكتب النص شوي شوي، والدائرة هي القلم
+  (c, f, g) => {
+    const { t, left, hh, s, R, dur } = g, ls = geo(f, g), W = ls.reduce((n, o) => n + o.w, 0), D = Math.max(.5, Math.min(dur * .62, W / 520)), z = io(cl((.4 - left) / .36)); let run = W * cl((t - .15) / D), pen = null;
+    for (const o of ls) { const v = Math.min(o.w, run); run -= v; if (v <= 1) { pen ||= [R, o.y]; break; }
+      const k = v * (1 - z); c.save(); oval(c, R - k, o.y, k, hh); c.fillStyle = s.bars[o.i % 2]; c.fill(); c.clip(); put(c, f, g, o.ws, o.i, o.y, 9, 1); c.restore(); pen = [R - k, o.y]; if (v < o.w) break; }
+    const on = cl(t / .2) * (1 - cl((t - .15 - D) / .35)); if (pen && on > 0) ball(c, f, pen[0], pen[1] + hh / 2, hh * .42 * on, -pen[0] / (hh * .42));
+  },
+  // ٦ هادئ: يظهر ببطء ويرتفع قليلًا، ويبقى يتحرك بنعومة
+  (c, f, g) => geo(f, g).forEach(o => {
+    const { t, left, hh, s, R } = g, a = io(cl((t - .1 - o.i * .45) / 1.3)), z = io(cl((.7 - left) / .65)); if (a <= 0) return;
+    c.save(); c.globalAlpha = a * (1 - z); c.translate(Math.sin(t * .7 + o.i) * 5, 46 * (1 - a) - 26 * z); oval(c, R - o.w, o.y, o.w, hh); c.fillStyle = s.bars[o.i % 2]; c.fill(); c.clip(); put(c, f, g, o.ws, o.i, o.y, 9, 1); c.restore();
+  }),
+  // ٧ درامي: يعتم المشهد، ثم يضرب كل سطر بقوة وتهتز الشاشة
+  (c, f, g) => {
+    const { t, left, hh, s, R, H } = g, z = io(cl((.3 - left) / .28)); c.fillStyle = `rgba(2,4,18,${.5 * cl(t / .25) * (1 - z)})`; c.fillRect(0, 0, 1080, H);
+    geo(f, g).forEach(o => {
+      const q = t - .25 - o.i * .42, a = cl(q / .24), hit = q - .24; if (q <= 0) return; const sc = mix(3.2, 1, a * a * a) + .3 * z, cx = R - o.w / 2, cy = o.y + hh / 2, sh = hit > 0 ? 26 * Math.exp(-hit * 9) : 0;
+      if (hit > 0 && hit < .5) { const u = out5(hit / .5); c.strokeStyle = RED; c.globalAlpha = 1 - u; c.lineWidth = 22 * (1 - u) + 1; oval(c, cx - o.w / 2 - 130 * u, o.y - 130 * u, o.w + 260 * u, hh + 260 * u); c.stroke(); c.globalAlpha = 1; }
+      if (hit > 0 && hit < .16) { c.fillStyle = `rgba(255,255,255,${.5 * (1 - hit / .16)})`; c.fillRect(0, 0, 1080, H); }
+      c.save(); c.globalAlpha = cl(a * 1.6) * (1 - z); c.translate(cx + sh * Math.sin(hit * 75), cy + sh * Math.cos(hit * 61)); c.scale(sc, sc); c.translate(-cx, -cy); oval(c, R - o.w, o.y, o.w, hh); c.fillStyle = o.i % 2 ? WHITE : RED; c.fill(); c.clip(); put(c, f, { ...g, s: { ...s, ink: [WHITE, NAVY], mark: [NAVY, RED] } }, o.ws, o.i, o.y, 9, 1); c.restore();
+    });
+  },
+  // ٨ خاطف: تندفع الأسطر من الجهتين بسرعة وخلفها أثر
+  (c, f, g) => geo(f, g).forEach(o => {
+    const { t, left, hh, s, R } = g, q = t - .05 - o.i * .1, d = o.i % 2 ? -1 : 1, a = cl(q / .22), z = cl((.24 - o.i * .03 - left) / .2); if (q <= 0) return;
+    const over = q > .22 ? -34 * Math.exp(-(q - .22) * 11) * Math.cos((q - .22) * 22) : 0, x = d * (1300 * (1 - a) ** 2 + over) - d * 1300 * z * z, sp = Math.max(1 - a, z);
+    for (let n = 3; n >= 0; n--) { const tx = x + (z ? 1 : 1) * d * n * 120 * sp; if (n && sp < .03) continue; c.save(); c.globalAlpha = n ? .22 / n : 1; c.translate(tx, 0); c.transform(1, 0, -d * .3 * sp, 1, d * .3 * sp * (o.y + hh), 0); oval(c, R - o.w, o.y, o.w, hh); c.fillStyle = n === 1 ? RED : s.bars[o.i % 2]; c.fill(); if (!n) { c.clip(); put(c, f, g, o.ws, o.i, o.y, 9, 1); } c.restore(); }
+  }),
+  // ٩ ستارة: خط أحمر يمتد من الوسط، ثم ينفتح لأعلى وأسفل ويكشف النص
+  (c, f, g) => geo(f, g).forEach(o => {
+    const { t, left, hh, s, R } = g, q = t - .05 - o.i * .22, z = cl((.6 - left) / .56), a = out5(cl(q / .45)) * (1 - io(cl((z - .5) * 2))), b = io(cl((q - .38) / .55)) * (1 - io(cl(z * 2))), cx = R - o.w / 2, cy = o.y + hh / 2, h = hh * b; if (q <= 0 || a <= 0) return;
+    if (h > 1) { c.save(); c.beginPath(); c.rect(R - o.w - 4, cy - h / 2, o.w + 8, h); c.clip(); oval(c, R - o.w, o.y, o.w, hh); c.fillStyle = s.bars[o.i % 2]; c.fill(); c.clip(); put(c, f, g, o.ws, o.i, o.y, 9, 1); c.restore(); }
+    const e = 1 - cl((b - .8) / .2); if (e > 0) { c.globalAlpha = e; c.fillStyle = RED; for (const v of b ? [-1, 1] : [1]) c.fillRect(cx - o.w / 2 * a, cy + v * h / 2 - 4, o.w * a, 8); c.globalAlpha = 1; }
+  }),
+  // ١٠ قلب: ينقلب كل سطر مثل لوحة المطار، وجه بأسهم الشعار ووجه بالنص
+  (c, f, g) => geo(f, g).forEach(o => {
+    const { t, left, hh, s, R } = g, q = t - .05 - o.i * .2, z = io(cl((.4 - left) / .36)); if (q <= 0) return; const an = Math.PI * 3 * (1 - (1 - cl(q / 1.15)) ** 3) + Math.PI / 2 * z + Math.PI, face = Math.cos(an) > 0, k = Math.abs(Math.cos(an)), cy = o.y + hh / 2; if (k < .01) return;
+    c.save(); c.globalAlpha = cl(q / .1); c.translate(0, cy); c.transform(1, 0, .12 * Math.sin(an), k, -.12 * Math.sin(an) * 0, 0); c.translate(0, -cy); oval(c, R - o.w, o.y, o.w, hh); c.fillStyle = face ? s.bars[o.i % 2] : o.i % 2 ? NAVY : RED; c.fill(); c.clip();
+    if (face) put(c, f, g, o.ws, o.i, o.y, 9, 1); else for (let x = R - 60; x > R - o.w - 60; x -= 74) arrow(c, x, cy, hh * .6, 'rgba(255,255,255,.85)', 13);
+    if (k < .98) { c.fillStyle = `rgba(0,0,0,${.35 * (1 - k)})`; c.fillRect(R - o.w, o.y, o.w, hh); } c.restore();
+  }),
+  // ١١ ثابت
+  (c, f, g) => geo(f, g).forEach(o => { c.save(); oval(c, g.R - o.w, o.y, o.w, g.hh); c.fillStyle = g.s.bars[o.i % 2]; c.fill(); c.clip(); put(c, f, g, o.ws, o.i, o.y, 9, 1); c.restore(); }),
 ];
+// قياس أسطر الجملة: موضع كل سطر وعرضه
+function geo(f, g) { return g.p.lines.map((ln, i) => { const ws = f.spots(ln, g.R - g.hh * .42, g.p.size), e = ws.at(-1); return { ws, w: g.R - (e.x - e.w) + g.hh * .4, y: g.T + i * (g.hh + g.gap), i }; }); }
+const LIST = [['oval', 'بيضاوي', 'لطيف'], ['roll', 'تدحرج', 'مرح'], ['arrow', 'سهم', 'واثق'], ['hop', 'كلمات تقفز', 'حيوي'], ['type', 'كتابة', 'شوي شوي'], ['calm', 'هادئ', 'بطيء وناعم'], ['drama', 'درامي', 'ضربة قوية'], ['whip', 'خاطف', 'سريع جدًا'], ['curtain', 'ستارة', 'سينمائي'], ['flip', 'قلب', 'لوحة إخبارية'], ['still', 'ثابت', 'بلا حركة']];
 // كلمات السطر: تطلع أو تنزل واحدة واحدة، والبارز فوق شكل بيضاوي أحمر
 function put(c, f, g, ws, k, y, t, up) {
   const { p, hh, s } = g; k %= 2;
@@ -86,7 +132,7 @@ function put(c, f, g, ws, k, y, t, up) {
 }
 
 Studio.add({
-  id: 'alghad-ly', name: 'الغد LY', dir: 'platforms/alghad-ly/', textW: 760,
+  id: 'alghad-ly', name: 'الغد LY', dir: 'platforms/alghad-ly/', textW: 760, moves: LIST.map(([id, name, mood]) => ({ id, name, mood })),
   styles: [
     { id: 'khabar', name: 'خبر', accent: RED, onAccent: WHITE, bars: [NAVY, WHITE], ink: [WHITE, NAVY], mark: [RED, RED], music: 'news-2' },
     { id: 'ajel', name: 'عاجل', accent: RED, onAccent: WHITE, bars: [RED, WHITE], ink: [WHITE, NAVY], mark: [NAVY, RED], music: 'news-1' },
@@ -100,7 +146,8 @@ Studio.add({
 
     if (card) {
       const gap = 14, tot = q => q.lines.length * (q.size * 1.5 + gap) - gap, p = card.page, hh = p.size * 1.5, T = B - tot(p);
-      MOVES[card.i % 4](c, f, { p, t: card.t, left: card.last ? f.left : card.left, T, hh, gap, R, s });
+      const auto = [0, 1, 2, 3, 8, 9, 7, 4, 5, 6], at = LIST.findIndex(x => x[0] === p.move), v = f.opt.speed || 1, still = card.t === 9 && card.left === 9;   // v: سرعة الدخول والخروج
+      const q = still ? 99 : card.t * v; MOVES[at < 0 ? auto[card.i % 10] : at](c, f, { p, t: q, left: still ? 99 : (card.last ? f.left : card.left) * v, dur: card.d * v, T, hh, gap, R, s, H });
 
       const ph = card.prev ? tot(card.prev) : tot(p), h = 64, ty = B - mix(ph, tot(p), out5(cl(card.t / .5))) - h - 20 - (card.i % 4 === 3 && card.t < 3 ? 0 : 0); let x = R;
       const tag = (txt, bg, fg, d) => {

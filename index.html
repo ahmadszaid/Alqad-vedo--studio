@@ -72,6 +72,7 @@ label.c input{width:22px;height:22px;accent-color:var(--a);flex:none}
 .at{flex:1;display:flex;gap:8px;align-items:center;font-size:14px}.at input{width:88px;min-height:44px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:6px 10px}.clip textarea{background:var(--bg)}
 .clip .top button{padding:4px 10px}
 .r{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.6em;gap:8px;align-items:center;font-size:15px}.r output{font-variant-numeric:tabular-nums;color:var(--mute)}
+#moves{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px}#moves button{display:grid;padding:8px 4px;line-height:1.35;text-align:center}#moves small{font:13px/1.35 system-ui,Tahoma,sans-serif;color:var(--mute)}#moves [aria-pressed=true]{background:var(--a);color:var(--on);border-color:var(--a)}#moves [aria-pressed=true] small{color:inherit}.at select{flex:1}
 #msg{background:#4a1512;padding:10px 14px;border-radius:4px;margin:0 0 14px}
 progress{width:100%;height:14px;accent-color:var(--a)}
 #done video{width:100%;max-height:60vh;background:#000}
@@ -92,7 +93,10 @@ hr{border:0;border-top:1px solid var(--line);width:100%;margin:4px 0}
 
   <div class="p" id="p-text" hidden>
     <h2>النصوص</h2>
-    <p class="h">كل نص يظهر وحده بحركة مختلفة. ضع الكلمة بين نجمتين *هكذا* لتظهر بالأحمر.</p>
+    <div id="movebox" class="p"><div class="f"><span class="b">اختر الحركة</span><p class="h">اضغط على أي حركة لتشاهدها فوق.</p></div>
+      <div id="moves"></div>
+      <div class="f"><span>السرعة</span><div class="seg" id="speeds"><button data-v="0.6">بطيء</button><button data-v="1">عادي</button><button data-v="1.6">سريع</button></div></div></div>
+    <p class="h">كل نص يظهر وحده. ضع الكلمة بين نجمتين *هكذا* لتظهر بالأحمر.</p>
     <div id="texts" class="p"></div>
     <button id="addText">أضف نصًا آخر</button>
     <label class="f"><span>المدينة (اختياري)</span><input type="text" id="city" maxlength="40"></label>
@@ -114,7 +118,7 @@ hr{border:0;border-top:1px solid var(--line);width:100%;margin:4px 0}
     <h2>الشكل</h2>
     <div class="f"><span>المقاس</span><div class="seg" id="sizes"><button data-v="1350">4:5</button><button data-v="1920">9:16</button><button data-v="1080">1:1</button></div></div>
     <label class="f"><span>إذا كان المقطع بمقاس مختلف</span><select id="fit"><option value="fill">املأ الإطار وقص الأطراف</option><option value="blur">أظهره كاملًا بخلفية ضبابية</option><option value="full">أظهره كاملًا بخلفية سوداء</option></select></label>
-    <label class="f"><span>حركة النص</span><select id="motion"><option value="pages">جمل قصيرة تطلع وتنزل بالتتابع</option><option value="full">العنوان كامل مرة واحدة</option></select></label>
+    <label class="f"><span>تقسيم النص</span><select id="motion"><option value="pages">جمل قصيرة بالتتابع</option><option value="full">العنوان كامل مرة واحدة</option></select></label>
     <label class="c"><input type="checkbox" id="badge"> <span id="badgeL"></span></label>
     <label class="c"><input type="checkbox" id="intro"> افتتاحية متحركة</label>
     <label class="c"><input type="checkbox" id="outro"> خاتمة بالشعار في آخر الفيديو</label>
@@ -135,10 +139,10 @@ hr{border:0;border-top:1px solid var(--line);width:100%;margin:4px 0}
 </section>
 </main>
 <div id="pool" aria-hidden="true" style="position:fixed;bottom:0;left:0;width:2px;height:2px;overflow:hidden;opacity:.01;pointer-events:none"></div>
-<script src="media.js?v=6"></script>
-<script src="studio.js?v=6"></script>
+<script src="media.js?v=7"></script>
+<script src="studio.js?v=7"></script>
 <!-- أضف كل منصة جديدة بسطر هنا -->
-<script src="platforms/alghad-ly/platform.js?v=6"></script>
+<script src="platforms/alghad-ly/platform.js?v=7"></script>
 <script>Studio.start()</script>
 </body>
 </html>

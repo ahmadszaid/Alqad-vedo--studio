@@ -1,5 +1,5 @@
 // محرك الاستوديو: المقاطع والصوت والتصدير. شكل كل منصة في مجلدها داخل platforms
-const VER = 6;
+const VER = 7;
 const Studio = (() => {
   const $ = id => document.getElementById(id);
   const cv = $('cv'), c = cv.getContext('2d', { alpha: false });
@@ -7,12 +7,12 @@ const Studio = (() => {
   const TRACKS = [{ id: 'news-2', name: 'موسيقى أخبار' }, { id: 'news-1', name: 'موسيقى عاجل' }];
   const OUTRO = 2.2, OVER = .5, KEY = 'alghad-studio-1';
   const S = { platform: '', style: '', texts: [{ s: 'اكتب النص الأول *هنا*' }, { s: 'ثم يظهر *النص الثاني* بحركة مختلفة' }, { s: 'أضف *نصوصًا* بقدر ما تريد' }], city: '', dur: '0', vol: 100, mvol: 25, music: 'auto', duck: true,
-    H: 1350, fit: 'fill', motion: 'pages', badge: true, intro: true, outro: true, outroText: 'تابعونا للمزيد من الأخبار' };
+    H: 1350, fit: 'fill', motion: 'pages', move: 'auto', speed: 1, badge: true, intro: true, outro: true, outroText: 'تابعونا للمزيد من الأخبار' };
   try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
   if (S.music === 'mine') S.music = 'auto';
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 
-  let P, ST, T = 0, playing = false, exporting = false, cur = null, t0 = 0, token = 0, mine = null, rec = null, result = null;
+  let P, ST, T = 0, playing = false, exporting = false, cur = null, t0 = 0, token = 0, mine = null, demoEnd = 0, rec = null, result = null;
   const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const say = m => { $('msg').hidden = !m; $('msg').textContent = m || ''; };
   const ease = (t, a, d) => { const v = Math.min(1, Math.max(0, (t - a) / d)); return v >= 1 ? 1 : v <= 0 ? 0 : 1 - 2 ** (-10 * v); };
@@ -28,16 +28,16 @@ const Studio = (() => {
   const cache = new Map();
   // يقسم النص إلى جمل قصيرة (سطران لكل جملة) تدخل وتخرج بالتتابع، وتتكرر إذا طال الفيديو
   function pages(full) {
-    const W = P.textW || 900, key = 'p' + full + W + JSON.stringify(S.texts); if (cache.has(key)) return cache.get(key);
+    const W = P.textW || 900, key = 'p' + full + W + S.move + JSON.stringify(S.texts); if (cache.has(key)) return cache.get(key);
     const out = [];   // كل نص: قائمة جمله
     for (const x of S.texts) {
       const b = x.s.trim(); if (!b.replace(/[\s*]/g, '')) continue; const mine = [];
-      if (full) mine.push(layout(b, W, 560, 96, 40));
+      const move = x.move || S.move; if (full) mine.push({ ...layout(b, W, 560, 96, 40), move });
       else {
         const L = layout(b, W, 1e5, 94, 94, true).lines, g = [];
         for (let i = 0; i < L.length; i += 2) g.push(L.slice(i, i + 2));
         if (g.length > 1 && g.at(-1).flat().length < 2) g.at(-2).push(...g.pop());
-        g.forEach(y => mine.push(layout(y, W, 1e5, 100, 74)));
+        g.forEach(y => mine.push({ ...layout(y, W, 1e5, 100, 74), move }));
       }
       mine.at = x.at === '' || x.at == null || isNaN(x.at) ? null : +x.at; out.push(mine);
     }
@@ -127,7 +127,7 @@ const Studio = (() => {
     let i = pl.findIndex(p => T < p.a + p.d); if (still) i = Math.max(0, i);
     if (i >= 0 && (T < win || still)) {
       const p = pl[i], ct = T - p.a, near = i && pl[i - 1].a + pl[i - 1].d > p.a - .01, next = pl[i + 1];
-      if (ct >= 0 || still || i === 0) f.card = { page: still === 'cover' ? pages(true)[0][0] : p.page, prev: near ? pl[i - 1].page : null, i: still === 'cover' ? 0 : i, t: still ? 9 : ct, left: still ? 9 : p.d - ct, part: still ? 1 : Math.max(0, ct / p.d), last: !next };
+      if (ct >= 0 || still || i === 0) f.card = { page: still === 'cover' ? pages(true)[0][0] : p.page, prev: near ? pl[i - 1].page : null, i: still === 'cover' ? 0 : i, t: still ? 9 : ct, left: still ? 9 : p.d - ct, d: p.d, part: still ? 1 : Math.max(0, ct / p.d), last: !next };
     }
     P.draw(c, { ...f, t: still ? 9 : T, left: still ? 9 : win - T });
     if (S.outro && !still && T > q.body - OVER) { c.globalAlpha = 1; P.outro(c, { ...f, t: T - q.body + OVER }); }   // الخاتمة تبدأ والفيديو ما زال يتحرك
@@ -165,12 +165,12 @@ const Studio = (() => {
     mEl.dataset.u = u; if (u) { mEl.src = u; if (playing) mEl.play().catch(() => {}); } else { mEl.pause(); mEl.removeAttribute('src'); }
   }
   function mix(q) {
-    for (const k of clips) { if (k.g) k.g.gain.value = playing && cur && cur.k === k ? S.vol / 100 : 0; if (k.video) k.el.muted = !S.vol; }
+    for (const k of clips) { if (k.g) k.g.gain.value = playing && cur && cur.k === k ? S.vol / 100 : 0; if (k.video) k.el.muted = !S.vol || demoEnd > 0; }
     const self = cur && cur.k && cur.k.video && !cur.k.g && S.vol > 0;
     if (!mg) return;
     an.getByteTimeDomainData(buf); let p = 0; for (const v of buf) p = Math.max(p, Math.abs(v - 128));
     const goal = S.duck && (self || p > 6) ? .45 : 1; duckG += (goal - duckG) * (goal < duckG ? .18 : .025);
-    mg.gain.value = playing ? S.mvol / 100 * duckG * Math.min(1, T / .4 + .2) * Math.min(1, Math.max(0, (q.total - T) / 1.4)) : 0;
+    mg.gain.value = playing && !demoEnd ? S.mvol / 100 * duckG * Math.min(1, T / .4 + .2) * Math.min(1, Math.max(0, (q.total - T) / 1.4)) : 0;
   }
 
   // ---------- التشغيل
@@ -195,7 +195,7 @@ const Studio = (() => {
     await setMusic(); if (mEl.src) { try { mEl.currentTime = mEl.duration ? T % mEl.duration : 0; } catch {} mEl.play().catch(() => {}); }
     await enter(s, T - s.a); if (playing) requestAnimationFrame(tick);
   }
-  function stop() { playing = false; token++; clips.forEach(k => k.video && k.el.pause()); mEl && mEl.pause(); cur = null; $('play').textContent = 'تشغيل'; if (ac) mix(segs()); refresh(); }
+  function stop() { playing = false; demoEnd = 0; token++; clips.forEach(k => k.video && k.el.pause()); mEl && mEl.pause(); cur = null; $('play').textContent = 'تشغيل'; if (ac) mix(segs()); refresh(); }
   let drawn = 0;
   function tick(now = 0) {
     if (!playing) return;
@@ -209,10 +209,15 @@ const Studio = (() => {
         if (n) enter(n, 0); else { T = q.total; draw(); if (exporting) { exporting = 'end'; rec.stop(); } T = 0; return stop(); }
       }
     }
+    if (demoEnd && T >= demoEnd) { const t = T; stop(); return seek(Math.max(0, t - .9)); }
     mix(q); draw(); $('scrub').value = T; $('time').textContent = `${fmt(T)} / ${fmt(q.total)}`; if (exporting) $('bar').value = T / q.total;
     requestAnimationFrame(tick);
   }
   async function seek(t) { if (playing) stop(); T = t; const s = at(segs(), t); refresh(); if (s.k && s.k.video) { await cue(s.k, s.k.in + t - s.a); if (T === t && !playing) refresh(); } }
+
+  // يعرض حركة النص رقم i وحدها في المعاينة
+  const first = i => { const q = segs(), mine = pages(S.motion === 'full')[S.texts.slice(0, i).filter(x => x.s.replace(/[\s*]/g, '')).length]; return mine && plan(Math.min(+S.dur || q.body, q.body), S.intro ? .75 : 0).find(y => y.page === mine[0]); };
+  function demo(i) { if (exporting) return; if (playing) stop(); const p = first(i); if (!p) return refresh(); clips.forEach(k => k.video && (k.el.muted = true)); demoEnd = p.a + Math.min(p.d, Math.max(2.6, p.d)) - .02; play(Math.max(.01, p.a)); }
 
   // ---------- المقاطع
   function add(file) {
@@ -349,16 +354,23 @@ const Studio = (() => {
       const row = document.createElement('div'); row.className = 'top'; const l = document.createElement('label'), n = document.createElement('input'); l.className = 'at'; l.append('يبدأ عند الثانية'); n.type = 'number'; n.min = 0; n.step = .5; n.inputMode = 'decimal'; n.placeholder = 'تلقائي'; n.value = x.at ?? ''; n.id = 'at' + i; l.append(n);
       n.oninput = () => { x.at = n.value === '' ? null : +n.value; keep(); show(i); };
       const del = document.createElement('button'); del.textContent = 'حذف'; del.setAttribute('aria-label', `حذف النص ${i + 1}`); del.disabled = S.texts.length < 2; del.onclick = () => { S.texts.splice(i, 1); textUI(); refresh(); keep(); };
-      row.append(l, del); d.append(ta, row); return d;
+      const ml = document.createElement('label'), ms = document.createElement('select'); ml.className = 'at'; ml.append('حركته'); ms.id = 'move' + i; ms.add(new Option('مثل الاختيار العام', '')); P.moves?.forEach(m => ms.add(new Option(`${m.name}، ${m.mood}`, m.id))); ms.value = x.move || '';
+      ms.onchange = () => { x.move = ms.value; keep(); demo(i); }; ml.append(ms); ml.hidden = !P.moves;
+      row.append(l, del); d.append(ta, row, ml); return d;
     }));
   }
+  function moveUI() {
+    const all = P.moves ? [{ id: 'auto', name: 'منوّع', mood: 'كل نص بحركة' }, ...P.moves] : []; $('movebox').hidden = !all.length;
+    $('moves').replaceChildren(...all.map(m => { const b = document.createElement('button'), n = document.createElement('b'), t = document.createElement('small'); n.textContent = m.name; t.textContent = m.mood; b.append(n, t); b.setAttribute('aria-pressed', S.move === m.id); b.onclick = () => { S.move = m.id; S.texts.forEach(x => x.move = ''); keep(); moveUI(); textUI(); demo(0); }; return b; }));
+    $('speeds').querySelectorAll('button').forEach(b => { b.setAttribute('aria-pressed', +b.dataset.v === S.speed); b.onclick = () => { S.speed = +b.dataset.v; keep(); moveUI(); demo(0); }; });
+  }
   function show(i) { // تقفز المعاينة إلى النص الذي تكتبه
-    const q = segs(), pg = pages(S.motion === 'full'), mine = pg[S.texts.slice(0, i).filter(x => x.s.replace(/[\s*]/g, '')).length], p = mine && plan(Math.min(+S.dur || q.body, q.body), S.intro ? .75 : 0).find(y => y.page === mine[0]);
+    const q = segs(), p = first(i);
     p ? seek(Math.min(p.a + Math.min(1.6, p.d * .6), q.total - .01)) : refresh();
   }
   function start() {
     const opts = [...(TRACKS.length ? [['auto', 'تلقائي حسب القالب']] : []), ...TRACKS.map(t => [t.id, t.name]), ['none', 'بلا موسيقى']]; opts.forEach(([v, n]) => $('music').add(new Option(n, v)));
-    textUI(); $('addText').onclick = () => { S.texts.push({ s: '' }); textUI(); $('texts').lastChild.querySelector('textarea').focus(); };
+    look(); moveUI(); textUI(); $('addText').onclick = () => { S.texts.push({ s: '' }); textUI(); $('texts').lastChild.querySelector('textarea').focus(); };
     if (!TRACKS.length) S.music = 'none';
     for (const id of ['city', 'dur', 'vol', 'mvol', 'music', 'duck', 'fit', 'motion', 'badge', 'intro', 'outro', 'outroText']) {
       const e = $(id), b = e.type === 'checkbox'; b ? e.checked = S[id] : e.value = S[id];
