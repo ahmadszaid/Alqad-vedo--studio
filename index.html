@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" type="image/png" href="icons/icon-64.png?v=2">
-<link rel="apple-touch-icon" href="icons/icon-180.png?v=2">
-<link rel="manifest" href="manifest.json?v=2">
-<meta name="apple-mobile-web-app-title" content="استوديو">
-<meta name="theme-color" content="#15172e">
+<link rel="icon" type="image/png" href="icons/icon-64.png?v=3">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=3">
+<link rel="manifest" href="manifest.json?v=3">
+<meta name="apple-mobile-web-app-title" content="لقطة">
+<meta name="theme-color" content="#0b0a12">
 <link rel="preload" as="image" href="platforms/alghad-ly/logo.png">
-<title>استوديو فيديو الغد</title>
+<title>لقطة</title>
 <meta name="claude:search" content="أداة عربية لصنع فيديوهات أخبار الغد LY داخل المتصفح: رفع المقاطع وقصها، إضافة عدة نصوص يظهر كل منها بحركة مختلفة من دائرة الشعار الحمراء، خلط الصوت الأصلي مع موسيقى، ثم تصدير الفيديو والغلاف. واجهة داكنة بالكحلي والأحمر. News motion graphics video maker.">
 <script>try { document.documentElement.dataset.mode = localStorage.getItem("alghad-mode") || "night"; } catch {}</script>
 <style>
@@ -75,7 +75,7 @@ button:disabled{opacity:.4;cursor:default}
 }
 </script>
 <style>
-header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 16px;max-width:1240px;margin:auto}
+h1{font-size:28px!important}header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 16px;max-width:1240px;margin:auto}
 h1{font-size:20px;line-height:1.2;margin:0;margin-inline-end:auto}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button[aria-pressed=true]{background:var(--a);color:var(--on);border-color:var(--a)}
@@ -90,7 +90,7 @@ input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--a)}
 @media(min-width:900px){main{grid-template-columns:420px minmax(0,1fr);gap:32px;align-items:start}#stage{grid-template-columns:1fr;border:0;top:12px}#cv{height:auto;max-height:66vh;max-width:100%;margin:auto}.ctl{flex-direction:row;flex-wrap:wrap}.ctl button{flex:1}#time{width:100%}}
 </style>
 <header>
-  <h1>استوديو فيديو الغد</h1>
+  <h1>لقطة</h1>
   <button id="mode"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g><path class="moon" fill="currentColor" d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7z"/></svg></button>
   <div class="seg" id="platforms" role="group" aria-label="المنصة"></div>
 </header>
