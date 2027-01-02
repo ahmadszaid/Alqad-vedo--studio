@@ -67,7 +67,7 @@ html[data-platform=thamina]{--bg:#14110e;--card:#241f1a;--line:#453b31;--ink:#f8
 html[data-platform=thamina][data-mode=day]{--bg:#fff;--card:#f5f0ea;--line:#d3c7b8;--ink:#1b1611;--mute:#66594b}
 html[data-platform=thamina] .ball{border-radius:0;background:radial-gradient(18% 18% at 18% 19%,var(--a) 92%,#0000),radial-gradient(18% 18% at 18% 50%,var(--a) 92%,#0000),radial-gradient(18% 18% at 49% 34%,var(--a) 92%,#0000),radial-gradient(18% 18% at 82% 47%,var(--a) 92%,#0000),radial-gradient(18% 18% at 51% 66%,var(--a) 92%,#0000),radial-gradient(18% 18% at 20% 82%,var(--a) 92%,#0000)}
 html[data-platform=thamina] #sky .s1,html:not([data-platform=thamina]) #sky .s2{display:none}
-html[data-platform=thamina] :is(button,.pick,.drop,.clip,textarea,input,select,nav):not(#mode):not(#gate *){border-radius:0}
+html[data-platform=thamina] :is(button,.pick,.drop,.clip,textarea,input,select,nav):not(#mode):not(#gate *){border-radius:12px}
 /* دخول أقسام الموقع بعد الشاشة */
 .wait header>*,.wait #stage>*,.wait main>section+section>*{opacity:0}
 .enter header>*,.enter #stage>*,.enter main>section+section>*{animation:rise .6s cubic-bezier(.2,.8,.2,1) backwards}
@@ -83,7 +83,7 @@ html[data-platform=thamina] :is(button,.pick,.drop,.clip,textarea,input,select,n
   </div>
 </div>
 <div id="veil" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><i></i><img alt=""></div>
-<script src="gate.js?v=12"></script>
+<script src="gate.js?v=13"></script>
 <style>
 h1{font-size:28px!important}header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 16px;max-width:1240px;margin:auto}
 h1{font-size:20px;line-height:1.2;margin:0;margin-inline-end:auto}
@@ -226,11 +226,11 @@ hr{border:0;border-top:1px solid var(--line);width:100%;margin:4px 0}
 </main>
 <div id="sky" aria-hidden="true"><svg viewBox="0 0 150 150" fill="none" stroke="currentColor" stroke-width="3.2"><path class="s1" d="M44 10 20 75l24 65M74 10 50 75l24 65M104 10 80 75l24 65M134 10l-24 65 24 65" opacity=".5"/><path class="s2" stroke-width="9" d="M28 150V62M52 0v70M76 150V88M100 0v96M124 150V48" opacity=".45"/></svg></div>
 <div id="pool" aria-hidden="true" style="position:fixed;bottom:0;left:0;width:2px;height:2px;overflow:hidden;opacity:.01;pointer-events:none"></div>
-<script src="media.js?v=12"></script>
-<script src="studio.js?v=12"></script>
+<script src="media.js?v=13"></script>
+<script src="studio.js?v=13"></script>
 <!-- أضف كل منصة جديدة بسطر هنا -->
-<script src="platforms/thamina/platform.js?v=12"></script>
-<script src="platforms/alghad-ly/platform.js?v=12"></script>
+<script src="platforms/thamina/platform.js?v=13"></script>
+<script src="platforms/alghad-ly/platform.js?v=13"></script>
 <script>Studio.start()</script>
 <script>
 { // الوضع الليلي والنهاري: يغيّر شكل الموقع فقط، ولا يغيّر الفيديو
@@ -243,6 +243,6 @@ hr{border:0;border-top:1px solid var(--line);width:100%;margin:4px 0}
   };
 }
 </script>
-<script src="ui.js?v=12"></script>
+<script src="ui.js?v=13"></script>
 </body>
 </html>

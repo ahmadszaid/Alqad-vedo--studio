@@ -1,5 +1,5 @@
 // محرك الاستوديو: المقاطع والصوت والتصدير. شكل كل منصة في مجلدها داخل platforms
-const VER = 10;
+const VER = 11;
 const Studio = (() => {
   const $ = id => document.getElementById(id);
   const cv = $('cv'), c = cv.getContext('2d', { alpha: false });
@@ -28,16 +28,16 @@ const Studio = (() => {
   const cache = new Map();
   // يقسم النص إلى جمل قصيرة (سطران لكل جملة) تدخل وتخرج بالتتابع، وتتكرر إذا طال الفيديو
   function pages(full) {
-    const W = P.textW || 900, key = 'p' + full + W + S.move + JSON.stringify(S.texts); if (cache.has(key)) return cache.get(key);
+    const W = P.textW || 900, key = 'p' + full + W + P.id + S.move + JSON.stringify(S.texts); if (cache.has(key)) return cache.get(key);
     const out = [];   // كل نص: قائمة جمله
     for (const x of S.texts) {
       const b = x.s.trim(); if (!b.replace(/[\s*]/g, '')) continue; const mine = [];
       const move = x.move || S.move; if (full) mine.push({ ...layout(b, W, 560, 96, 40), move });
       else {
-        const L = layout(b, W, 1e5, 94, 94, true).lines, g = [];
+        const M = P.size || 100, L = layout(b, W, 1e5, M * .94, M * .94, true).lines, g = [];
         for (let i = 0; i < L.length; i += 2) g.push(L.slice(i, i + 2));
         if (g.length > 1 && g.at(-1).flat().length < 2) g.at(-2).push(...g.pop());
-        g.forEach(y => mine.push({ ...layout(y, W, 1e5, 100, 74), move }));
+        g.forEach(y => mine.push({ ...layout(y, W, 1e5, M, M * .74), move }));
       }
       mine.at = x.at === '' || x.at == null || isNaN(x.at) ? null : +x.at; out.push(mine);
     }
