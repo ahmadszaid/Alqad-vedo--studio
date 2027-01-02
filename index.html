@@ -6,9 +6,12 @@
 <link rel="icon" href="data:,">
 <title>استوديو فيديو الغد</title>
 <meta name="claude:search" content="أداة عربية لصنع فيديوهات أخبار الغد LY داخل المتصفح: رفع المقاطع وقصها، إضافة عدة نصوص يظهر كل منها بحركة مختلفة من دائرة الشعار الحمراء، خلط الصوت الأصلي مع موسيقى، ثم تصدير الفيديو والغلاف. واجهة داكنة بالكحلي والأحمر. News motion graphics video maker.">
+<script>try { document.documentElement.dataset.mode = localStorage.getItem("alghad-mode") || "night"; } catch {}</script>
 <style>
 @font-face{font-family:Cairo;src:url(fonts/cairo-bold.ttf);font-weight:700}
 :root{--a:#f2051f;--on:#fff;--bg:#060d2b;--card:#0e1a45;--line:#2b3a72;--ink:#f4f6ff;--mute:#aab4d8}
+html[data-mode=day]{--bg:#ffffff;--card:#eaeefb;--line:#b4bfe2;--ink:#071338;--mute:#485684}
+html[data-mode=day] body{color-scheme:light}
 body{color-scheme:dark;margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
 *{box-sizing:border-box;min-width:0}
 h1,h2,button,.seg,summary,.b{font-family:Cairo,Tahoma,sans-serif;font-weight:700}
@@ -39,6 +42,7 @@ input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--a)}
 </style>
 <header>
   <h1>استوديو فيديو الغد</h1>
+  <button id="mode"></button>
   <div class="seg" id="platforms" role="group" aria-label="المنصة"></div>
 </header>
 <main>
@@ -55,7 +59,7 @@ input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--a)}
 <style>
 nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);border-radius:4px;overflow:hidden;margin-bottom:16px}
 nav button{border:0;border-radius:0;padding:4px 2px;font-size:15px}
-nav button[aria-selected=true]{background:var(--ink);color:#060d2b}
+nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 .p{display:grid;gap:16px}
 h2{font-size:24px;line-height:1.2;margin:0}
 label.f{display:grid;gap:4px}
@@ -73,7 +77,7 @@ label.c input{width:22px;height:22px;accent-color:var(--a);flex:none}
 .clip .top button{padding:4px 10px}
 .r{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.6em;gap:8px;align-items:center;font-size:15px}.r output{font-variant-numeric:tabular-nums;color:var(--mute)}
 #moves{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px}#moves button{display:grid;padding:8px 4px;line-height:1.35;text-align:center}#moves small{font:13px/1.35 system-ui,Tahoma,sans-serif;color:var(--mute)}#moves [aria-pressed=true]{background:var(--a);color:var(--on);border-color:var(--a)}#moves [aria-pressed=true] small{color:inherit}.at select{flex:1}
-#msg{background:#4a1512;padding:10px 14px;border-radius:4px;margin:0 0 14px}
+#msg{background:#8f1220;color:#fff;padding:10px 14px;border-radius:4px;margin:0 0 14px}
 progress{width:100%;height:14px;accent-color:var(--a)}
 #done video{width:100%;max-height:60vh;background:#000}
 .row{display:flex;flex-wrap:wrap;gap:8px}
@@ -139,10 +143,16 @@ hr{border:0;border-top:1px solid var(--line);width:100%;margin:4px 0}
 </section>
 </main>
 <div id="pool" aria-hidden="true" style="position:fixed;bottom:0;left:0;width:2px;height:2px;overflow:hidden;opacity:.01;pointer-events:none"></div>
-<script src="media.js?v=7"></script>
-<script src="studio.js?v=7"></script>
+<script src="media.js?v=8"></script>
+<script src="studio.js?v=8"></script>
 <!-- أضف كل منصة جديدة بسطر هنا -->
-<script src="platforms/alghad-ly/platform.js?v=7"></script>
+<script src="platforms/alghad-ly/platform.js?v=8"></script>
 <script>Studio.start()</script>
+<script>
+{ // الوضع الليلي والنهاري: يغيّر شكل الموقع فقط، ولا يغيّر الفيديو
+  const b = document.getElementById('mode'), h = document.documentElement, show = () => b.textContent = h.dataset.mode === 'day' ? 'الوضع الليلي' : 'الوضع النهاري';
+  b.onclick = () => { h.dataset.mode = h.dataset.mode === 'day' ? 'night' : 'day'; try { localStorage.setItem('alghad-mode', h.dataset.mode); } catch {} show(); }; show();
+}
+</script>
 </body>
 </html>
