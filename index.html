@@ -42,7 +42,7 @@ input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--a)}
 </style>
 <header>
   <h1>استوديو فيديو الغد</h1>
-  <button id="mode"></button>
+  <button id="mode"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g><path class="moon" fill="currentColor" d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7z"/></svg></button>
   <div class="seg" id="platforms" role="group" aria-label="المنصة"></div>
 </header>
 <main>
@@ -77,6 +77,7 @@ label.c input{width:22px;height:22px;accent-color:var(--a);flex:none}
 .clip .top button{padding:4px 10px}
 .r{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.6em;gap:8px;align-items:center;font-size:15px}.r output{font-variant-numeric:tabular-nums;color:var(--mute)}
 #moves{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px}#moves button{display:grid;padding:8px 4px;line-height:1.35;text-align:center}#moves small{font:13px/1.35 system-ui,Tahoma,sans-serif;color:var(--mute)}#moves [aria-pressed=true]{background:var(--a);color:var(--on);border-color:var(--a)}#moves [aria-pressed=true] small{color:inherit}.at select{flex:1}
+#mode{width:44px;padding:0;display:grid;place-items:center;border-radius:50%}html[data-mode=day] .sun,html:not([data-mode=day]) .moon{display:none}
 #msg{background:#8f1220;color:#fff;padding:10px 14px;border-radius:4px;margin:0 0 14px}
 progress{width:100%;height:14px;accent-color:var(--a)}
 #done video{width:100%;max-height:60vh;background:#000}
@@ -150,7 +151,7 @@ hr{border:0;border-top:1px solid var(--line);width:100%;margin:4px 0}
 <script>Studio.start()</script>
 <script>
 { // الوضع الليلي والنهاري: يغيّر شكل الموقع فقط، ولا يغيّر الفيديو
-  const b = document.getElementById('mode'), h = document.documentElement, show = () => b.textContent = h.dataset.mode === 'day' ? 'الوضع الليلي' : 'الوضع النهاري';
+  const b = document.getElementById('mode'), h = document.documentElement, show = () => b.setAttribute('aria-label', h.dataset.mode === 'day' ? 'الوضع الليلي' : 'الوضع النهاري');
   b.onclick = () => { h.dataset.mode = h.dataset.mode === 'day' ? 'night' : 'day'; try { localStorage.setItem('alghad-mode', h.dataset.mode); } catch {} show(); }; show();
 }
 </script>
